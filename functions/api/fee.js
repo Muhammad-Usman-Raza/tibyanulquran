@@ -22,17 +22,23 @@ async function getRate(currency) {
   const rate=rateCache[currency];
   return typeof rate==='number' && Number.isFinite(rate) && rate>0 ? rate : null;
 }
-export async function onRequestGet({request}) {
-  const url=new URL(request.url);
-  const selected=url.searchParams.get('country');
-  // Cloudflare determines country from the network; do not collect address or GPS.
-  const detected=request.cf?.country;
-  const candidate=(selected || detected || '').toUpperCase();
-  const country=/^[A-Z]{2}$/.test(candidate) && !['XX','T1'].includes(candidate) ? candidate : null;
-  let estimate=null;
-  const currency=currencies[country];
-  if (country && country!=='PK' && currency && currency!=='USD' && url.searchParams.get('estimate')==='1') {
-    try { const rate=await getRate(currency); if (rate) estimate={currency,rate}; } catch (_) { /* USD stays visible if estimates fail. */ }
+// Fees are only read from private deployment variables. Never use URL parameters,
+// client-supplied headers, cookies or a browser-provided country to select a fee.
+export async function onRequestGet({request, env}) {
+  const candidate = String(request.cf?.country || '').toUpperCase();
+  const country = /^[A-Z]{2}$/.test(candidate) && !['XX','T1','ZZ','EU','AP'].includes(candidate) ? candidate : null;
+  const local = country === 'PK';
+  const value = local ? env?.ACADEMY_PAKISTAN_FEE : env?.ACADEMY_INTERNATIONAL_FEE;
+  const amount = typeof value === 'string' && value.trim() ? Number(value) : NaN;
+  const fee = country && Number.isFinite(amount) && amount > 0
+    ? {amount, currency:local ? 'PKR' : 'USD', trial:local} : null;
+  let estimate = null;
+  const currency = currencies[country];
+  if (fee && !local && currency && currency !== 'USD' && new URL(request.url).searchParams.get('estimate') === '1') {
+    try {
+      const rate = await getRate(currency);
+      if (rate) estimate = {currency, amount:Math.round(fee.amount * rate * 100) / 100};
+    } catch (_) { /* The base fee remains available. */ }
   }
-  return Response.json({country,estimate},{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  return Response.json({country,fee,estimate},{headers:{'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff'}});
 }

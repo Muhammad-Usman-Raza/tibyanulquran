@@ -7,10 +7,9 @@
     <meta name="description"
           content="Learn Noorani Qaida, Makharij, Tajweed and Tarteel through the complete Holy Quran with an experienced female Hafiza. Urdu and English online group Quran classes for women and girls in Pakistan and overseas.">
     <meta name="theme-color" content="#073e3b">
-    <link rel="stylesheet" href="style.css">
-    <script src="config.js" defer></script>
-    <script src="country-codes.js" defer></script>
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=1.5">
+    <script src="config.js?v=1.5" defer></script>
+    <script src="script.js?v=1.5" defer></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
@@ -49,10 +48,10 @@
                 student, per month.</p></div>
         <div class="region-pricing">
             <div class="country-panel">
-                <label for="country" data-en="Country of residence" data-ur="ملکِ رہائش">Country of residence</label>
-                <select id="country" aria-describedby="country-status" required><option value="" data-en="Select your country" data-ur="اپنا ملک منتخب کریں">Select your country</option></select>
+                <label for="country" data-en="Detected country" data-ur="معلوم شدہ ملک">Detected country</label>
+                <output id="country" class="country-locked" aria-describedby="country-status"><span id="country-name" data-en="Detecting…" data-ur="معلوم کیا جا رہا ہے…">Detecting…</span><span class="country-lock" aria-hidden="true">🔒</span></output>
                 <p id="country-status" role="status" class="small-note" data-en="Detecting your country…" data-ur="آپ کے ملک کا تعین ہو رہا ہے…">Detecting your country…</p>
-                <noscript><p>Contact the academy on WhatsApp to confirm the fee for your country.</p></noscript>
+                <a id="fee-contact" class="text-link whatsapp" data-purpose="payment" href="https://wa.me/923077132506" target="_blank" rel="noopener noreferrer" data-en="Confirm your fee on WhatsApp" data-ur="واٹس ایپ پر اپنی فیس کی تصدیق کریں">Confirm your fee on WhatsApp</a>
             </div>
             <article class="price-card regional-price" id="regional-price" hidden aria-live="polite">
                 <h3 id="fee-country"></h3>

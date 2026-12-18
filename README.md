@@ -1,11 +1,11 @@
-# Tibyan-ul-Quran Academy — v1.4: regional fees and social launch
+# Tibyan-ul-Quran Academy — v1.5: server-side regional pricing
 
 ## Open and test
-Extract the entire archive, then open index.html. All pages are independent HTML files: Home, Course, About, Fees, Payments, Admissions, FAQ and Privacy. The main menu and footer are shared visually; each page shows only the relevant section. No Odoo, Node build step or database is required. Opening index.html locally works; automatic country detection and approximate exchange rates require the Cloudflare Pages Function. The English/Urdu interface choice is preserved in navigation URLs, including local file links. The three-slide home carousel rotates every two seconds, with pause/play and reduced-motion support.
+Extract the entire archive, then open index.html. All pages are independent HTML files: Home, Course, About, Fees, Payments, Admissions, FAQ and Privacy. The main menu and footer are shared visually; each page shows only the relevant section. No Odoo, Node build step or database is required. Opening index.html locally works; the country and fee display requires the deployed Cloudflare Pages Function. The English/Urdu interface choice is preserved in navigation URLs, including local file links. The three-slide home carousel rotates every two seconds, with pause/play and reduced-motion support.
 - The Tarteel-ul-Quran course is unchanged: Noorani Qaida, pronunciation and Makharij, complete Quran with Tajweed and Tarteel.
 - Five classes per week, approximately 30 minutes, normally after Maghrib Pakistan time. Women and girls only.
-- WhatsApp group classes in Urdu or English; individual recitation and corrections. Select preferred teaching language in the admissions form.
-- PKR 500 / USD 50 monthly, per student; Pakistan-only free trial and financial aid remain unchanged.
+- WhatsApp group classes in Urdu or English; individual recitation and corrections. Separate one-to-one classes can be arranged subject to teacher availability; confirm their timing and fee directly. Select preferred teaching language in the admissions form.
+- Monthly group fees per student are configured on the hosting provider. Pakistan-only free trial and financial aid remain unchanged.
 - The old international flyer (Urdu-only teaching) was removed from this version to avoid conflicting information. Link a revised flyer once provided.
 
 ## Payments and Raast
@@ -18,20 +18,24 @@ The existing confirmed Raast ID in config.js is preserved. Only change it with t
 Overseas students must confirm a permitted payment channel for tuition from their country. Raast is not a universal international QR checkout. Do not publish personal student records, passwords, OTPs, PINs or payment gateway secrets. Confirm the account holder's consent to publicly displaying recipient QR images.
 
 ## Editable settings
-config.js: WhatsApp phone number, Pakistan and overseas fees, academy email, confirmed Raast ID and optional verified QR. Keep defaults in script.js consistent. Shared menu, official social links and contact email are included in each HTML document.
+config.js: WhatsApp phone number, academy email, confirmed Raast ID and optional verified QR. Fee amounts are no longer in public code. Shared menu, official social links and contact email are included in each HTML document.
 
 ## Advertising
 The carousel is academy promotion, not paid advertising. The hidden ad placement is retained on the course page. Obtain provider approval and meet child privacy, consent and age-appropriate ad requirements before activating any paid ad scripts. Keep ads away from payment actions. No ad scripts or analytics are loaded by default.
 
 ## Deployment
-Create a separate GitHub repository (recommended: tibyan-ul-quran-academy) and copy the archive contents to its root. Commit and push to main. Connect an appropriate commercial-service hosting platform such as Cloudflare Pages or Workers static assets, subject to terms and limits. Cloudflare Pages: production branch main, no framework or build command, output directory ".". A Pages project name determines its assigned pages.dev hostname, subject to availability. GitHub repository name and Cloudflare project name need not match. Choose the Pages project name carefully; the assigned subdomain cannot be renamed in place. Custom domains can be linked later. Do not mix with the professional portfolio or commercial Odoo module repository.
+Use the existing GitHub repository and Cloudflare Pages project. Copy the archive contents to the repository root, replacing existing website files. Delete the now-unused country-codes.js. Commit and push to main. Cloudflare Pages: production branch main, no framework or build command, output directory ".". A Pages project name determines its assigned pages.dev hostname, subject to availability. GitHub repository name and Cloudflare project name need not match. Choose the Pages project name carefully; the assigned subdomain cannot be renamed in place. Custom domains can be linked later. Do not mix with the professional portfolio or commercial Odoo module repository.
 
 
-## Regional fees
-Fees show one card based on country of residence, with a correction selector and no side-by-side prices. The admission form carries the chosen country, exact base monthly fee, student type, teaching language and enquiry in the editable WhatsApp message. Pakistan-only trial is hidden for other countries. The selector uses ISO territory codes; Intl.DisplayNames localizes names in EN and UR.
-- PK is charged PKR 500; all other countries are charged USD 50. Supported non-USD currencies get an approximate equivalent when the public exchange-rate provider is available. These estimates are not a new fee or a payment exchange rate. An unavailable estimate does not block admission.
-- Cloudflare Pages Function /api/fee reads request.cf.country; a user can correct it. The country selection is remembered in the current tab. Private/no-store API responses avoid mixing visitors' locations. Only /api/fee invokes Functions because _routes.json limits the route. Static assets do not invoke it; the free plan's Function request quota applies. No paid plan or database is required.
-- Local files or unavailable country detection ask the visitor to select their country; fee and WhatsApp still work. No geolocation permissions are requested. VPN/IP geolocation cannot prove residence, manual selection is not an access control, and prices remain discoverable in the public source.
-- ExchangeRate-API open access attribution is visible whenever an estimate is used. No student data is sent; only a server-side USD rate request is made. The exact fees are in config.js.
-- Keep the Google AdSense verification meta and favicon. No ad scripts, paid campaigns, student database or automated payment processing were added.
-- Cloudflare Pages Git integration should deploy the main branch with the existing settings. Confirm successful deployment in the Pages dashboard and test country detection on the public site. If the Function is unavailable, the manual selector still works.
+## Regional fees: required Cloudflare setup before deployment
+1. In the Cloudflare dashboard, open Workers & Pages, choose the existing academy Pages project, and open Settings > Variables and Secrets. Select Production.
+2. Add Text variables `ACADEMY_PAKISTAN_FEE` and `ACADEMY_INTERNATIONAL_FEE`, using the agreed numeric monthly fees (without currency symbols). Values are deliberately not documented here so a new public commit does not expose both fees. Optionally configure Preview separately.
+3. Save the variables, then push the updated files to GitHub and allow Cloudflare to redeploy. Verify the latest production deployment.
+4. Load the live fees page and admissions page. They should show exactly one detected country, with no dropdown. The fee API at /api/fee always uses the hosting provider's country metadata; country query parameters, browser storage and user-supplied headers do not override it.
+5. If country detection is unavailable, or the required fee variable is absent/invalid, the fee remains hidden. Contact on WhatsApp still works. The local index.html preview works for design; open the deployed site to test fees.
+
+PK receives its PKR fee; other detected countries receive the international USD fee, with an approximate local equivalent where supported. Only the relevant fee is returned. No payment or admission is automatically approved; the teacher must confirm the fee and student eligibility. Free trial applies only to eligible Pakistan-based students. UI preferences and WhatsApp drafts are not proof of residence.
+
+Cloudflare country metadata reflects network location, not actual residence. VPNs, proxies, old deployments and the existing public Git history can reveal other prices. Do not promise secrecy or rewrite history as part of this update. The fee endpoint uses private/no-store responses. No new database, account registration or paid campaign is necessary. Pages Functions free-plan limits still apply.
+
+The exchange-rate estimate uses ExchangeRate-API open access attribution; no private student information is sent. Keep the existing favicon and AdSense verification meta. No ad scripts, paid campaigns, student database or automated payment processing were added.

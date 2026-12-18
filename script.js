@@ -1,17 +1,16 @@
 (() => {
-  const settings = window.ACADEMY || {phone:'923077132506', pakistanFee:500, internationalFee:50};
+  const settings = window.ACADEMY || {phone:'923077132506'};
   const root = document.documentElement, language = document.querySelector('#language');
   const menu = document.querySelector('#menu'), nav = document.querySelector('#navigation');
   let lang = 'en';
   const country = document.querySelector('#country'), interest = document.querySelector('#interest');
-  const countryCodes = window.ACADEMY_COUNTRIES || [];
-  let estimate = null, sequence = 0;
+  let detected = null, fee = null, estimate = null, detectionFinished = false;
   const trial = interest?.querySelector('[value="trial"]');
   const params = new URLSearchParams(window.location.search);
   const pageLinks = [...document.querySelectorAll('a[href]')].filter(a => /^(?:index|course|about|fees|payments|admissions|faq|privacy)\.html(?:[?#]|$)/.test(a.getAttribute('href') || '')).map(a => ({a, href:a.getAttribute('href')}));
   function updateTrial() {
     if (!trial || !country) return;
-    trial.disabled = country.value !== 'PK';
+    trial.disabled = !fee?.trial;
     trial.hidden = trial.disabled;
     if (trial.disabled && interest.value === 'trial') interest.value = 'admission';
   }
@@ -40,14 +39,12 @@
       };
       a.href = whats((messages[a.dataset.purpose] || messages.admission)[lang === 'ur' ? 1 : 0]);
     });
-    if (country) { populateCountries(); renderPrice(); }
+    if (country) renderPrice();
   }
-  document.querySelectorAll('[data-fee="pakistan"]').forEach(el => el.textContent = settings.pakistanFee);
-  document.querySelectorAll('[data-fee="international"]').forEach(el => el.textContent = settings.internationalFee);
   const status = document.querySelector('#country-status');
   const feeCard = document.querySelector('#regional-price');
   const admissionFee = document.querySelector('#admission-fee');
-  const validCountry = value => countryCodes.includes(value);
+  const validCountry = value => typeof value === 'string' && /^[A-Z]{2}$/.test(value) && !['XX','T1','ZZ','EU','AP'].includes(value);
   const countryName = code => {
     try { return new Intl.DisplayNames([lang === 'ur' ? 'ur-PK' : 'en'], {type:'region'}).of(code); }
     catch (_) { return code; }
@@ -57,80 +54,64 @@
     status.dataset.en = en; status.dataset.ur = ur;
     status.textContent = lang === 'ur' ? ur : en;
   }
-  function populateCountries() {
-    const selected = country.value;
-    const first = new Option(lang === 'ur' ? 'اپنا ملک منتخب کریں' : 'Select your country','');
-    country.replaceChildren(first);
-    const options = countryCodes.map(code => ({code, name:countryName(code)}));
-    options.sort((a,b)=>a.name.localeCompare(b.name,lang));
-    options.forEach(({code,name}) => country.append(new Option(name,code)));
-    country.value = validCountry(selected) ? selected : '';
-  }
   function renderPrice() {
     if (!country) return;
-    const code = country.value;
-    const valid = validCountry(code), local = code === 'PK';
-    const fee = local ? settings.pakistanFee : settings.internationalFee;
-    const currency = local ? 'PKR' : 'USD';
-    const formatFee = currency + ' ' + fee;
+    const valid = validCountry(detected);
+    const hasFee = valid && !!fee;
+    const local = hasFee && fee.trial === true;
+    const formatFee = hasFee ? fee.currency + ' ' + fee.amount : '';
+    const name = document.querySelector('#country-name');
+    name.textContent = valid ? countryName(detected) : detectionFinished
+      ? (lang === 'ur' ? 'ملک معلوم نہیں ہو سکا' : 'Country unavailable')
+      : (lang === 'ur' ? 'معلوم کیا جا رہا ہے…' : 'Detecting…');
     if (feeCard) {
-      feeCard.hidden = !valid;
-      document.querySelector('#fee-country').textContent = valid ? countryName(code) : '';
-      document.querySelector('#fee-currency').textContent = valid ? currency : '';
-      document.querySelector('#fee-value').textContent = valid ? fee : '';
+      feeCard.hidden = !hasFee;
+      document.querySelector('#fee-country').textContent = valid ? countryName(detected) : '';
+      document.querySelector('#fee-currency').textContent = hasFee ? fee.currency : '';
+      document.querySelector('#fee-value').textContent = hasFee ? fee.amount : '';
       document.querySelector('#trial-note').hidden = !local;
       const a = document.querySelector('#fee-admission'), t = document.querySelector('#fee-trial');
-      a.href = 'admissions.html?country=' + encodeURIComponent(code) + '&interest=admission&lang=' + lang;
-      t.href = 'admissions.html?country=' + encodeURIComponent(code) + '&interest=trial&lang=' + lang;
+      a.href = 'admissions.html?interest=admission&lang=' + lang;
+      t.href = 'admissions.html?interest=trial&lang=' + lang;
       t.hidden = !local;
       const fx = document.querySelector('#fx-estimate');
       fx.hidden = true;
-      if (valid && !local && estimate?.country === code && estimate?.currency && Number.isFinite(estimate?.rate) && estimate.rate > 0) {
+      if (hasFee && !local && estimate?.currency && Number.isFinite(estimate.amount) && estimate.amount > 0) {
         try {
-          document.querySelector('#fx-value').textContent = '≈ ' + new Intl.NumberFormat(lang === 'ur' ? 'ur-PK' : 'en', {style:'currency',currency:estimate.currency,currencyDisplay:'code',maximumFractionDigits:2}).format(fee * estimate.rate);
+          document.querySelector('#fx-value').textContent = '≈ ' + new Intl.NumberFormat(lang === 'ur' ? 'ur-PK' : 'en', {style:'currency',currency:estimate.currency,currencyDisplay:'code',maximumFractionDigits:2}).format(estimate.amount);
           fx.hidden = false;
         } catch (_) {}
       }
     }
     if (admissionFee) {
-      admissionFee.hidden = !valid;
-      document.querySelector('#admission-fee-value').textContent = valid ? formatFee : '';
+      admissionFee.hidden = !hasFee;
+      document.querySelector('#admission-fee-value').textContent = formatFee;
     }
     updateTrial();
   }
-  function remember(code) {
-    try { if(validCountry(code)) sessionStorage.setItem('academy-country',code); else sessionStorage.removeItem('academy-country'); } catch (_) {}
-  }
-  async function detectOrEstimate(explicit) {
-    const job = ++sequence;
-    estimate = null;
-    if (explicit) {
-      country.value = explicit;
-      remember(explicit);
-      setStatus('Country selected. Change it if needed.', 'ملک منتخب ہے۔ ضرورت ہو تو بدل لیں۔');
-      renderPrice();
-    }
-    if (location.protocol === 'file:' || (explicit && (!feeCard || explicit === 'PK'))) {
-      if (!explicit) setStatus('Select your country to see the applicable fee.', 'اپنے ملک کی فیس دیکھنے کے لیے ملک منتخب کریں۔');
-      return;
-    }
+  async function detectCountry() {
     try {
-      const query = new URLSearchParams({estimate:feeCard ? '1':'0'});
-      if (explicit) query.set('country',explicit);
-      const response = await fetch('/api/fee?' + query, {cache:'no-store',signal:AbortSignal.timeout(5500)});
+      if (location.protocol === 'file:') throw Error('Live hosting required');
+      const response = await fetch('/api/fee?estimate=' + (feeCard ? '1':'0'), {cache:'no-store',signal:AbortSignal.timeout(6500)});
       if (!response.ok) throw Error('Country lookup unavailable');
       const data = await response.json();
-      if(job !== sequence) return;
       if (!validCountry(data.country)) throw Error('Unknown country');
-      if (explicit && data.country !== explicit) return;
-      country.value = data.country;
-      remember(data.country);
-      if (data.estimate && data.estimate.currency !== 'USD') estimate = {country:data.country,...data.estimate};
-      setStatus(explicit ? 'Country selected. Change it if needed.' : 'Country detected from your network. Change it if needed.', explicit ? 'ملک منتخب ہے۔ ضرورت ہو تو بدل لیں۔' : 'نیٹ ورک سے ملک معلوم کیا گیا ہے۔ ضرورت ہو تو بدل لیں۔');
-      renderPrice();
+      detected = data.country;
+      const result = data.fee;
+      if (result && Number.isFinite(result.amount) && result.amount > 0 &&
+          result.currency === (detected === 'PK' ? 'PKR' : 'USD') && result.trial === (detected === 'PK')) {
+        fee = result;
+        estimate = data.estimate;
+        setStatus('Country detected automatically from your network. If incorrect, contact us.', 'آپ کے نیٹ ورک سے ملک خودکار طور پر معلوم کیا گیا ہے۔ غلط ہو تو ہم سے رابطہ کریں۔');
+      } else {
+        setStatus('Fee currently unavailable. Please confirm on WhatsApp.', 'فیس فی الحال دستیاب نہیں۔ واٹس ایپ پر تصدیق کریں۔');
+      }
     } catch (_) {
-      if (job !== sequence) return;
-      if (!explicit) setStatus('Choose your country to see the applicable fee.', 'اپنے ملک کی فیس دیکھنے کے لیے ملک منتخب کریں۔');
+      setStatus('Country could not be detected. Please confirm your fee on WhatsApp.', 'ملک معلوم نہیں ہو سکا۔ اپنی فیس کی تصدیق واٹس ایپ پر کریں۔');
+    } finally {
+      detectionFinished = true;
+      renderPrice();
+      if (interest && params.get('interest') === 'trial' && fee?.trial) interest.value = 'trial';
     }
   }
   changeLanguage(params.get('lang') === 'ur' ? 'ur' : 'en');
@@ -140,30 +121,22 @@
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
   if (!country) return;
-  let initial = params.get('country') || (params.get('region') === 'pakistan' ? 'PK' : '');
-  if (!validCountry(initial)) { try { initial = sessionStorage.getItem('academy-country'); } catch (_) {} }
-  country.addEventListener('change', () => {
-    const value = country.value;
-    if(validCountry(value)) detectOrEstimate(value);
-    else { ++sequence; estimate = null; remember(''); setStatus('Select your country to see the applicable fee.', 'اپنے ملک کی فیس دیکھنے کے لیے ملک منتخب کریں۔'); renderPrice(); }
-  });
-  if (interest && ['admission','trial','assistance'].includes(params.get('interest'))) interest.value = params.get('interest');
-  detectOrEstimate(validCountry(initial) ? initial : '');
+  try { sessionStorage.removeItem('academy-country'); } catch (_) {}
+  if (interest && ['admission','assistance'].includes(params.get('interest'))) interest.value = params.get('interest');
+  detectCountry();
   if (!interest) return;
   document.querySelector('#enquiry').addEventListener('submit', event => {
     event.preventDefault();
     const student = document.querySelector('#student').value;
-    const reason = interest.value;
+    const reason = interest.value === 'trial' && !fee?.trial ? 'admission' : interest.value;
     const teaching = document.querySelector('#teaching-language').value;
-    if (!validCountry(country.value)) { country.reportValidity(); return; }
-    const local = country.value === 'PK';
-    const residence = countryName(country.value);
-    const displayedFee = (local ? 'PKR ' + settings.pakistanFee : 'USD ' + settings.internationalFee);
+    const residence = validCountry(detected) ? countryName(detected) : (lang === 'ur' ? 'تصدیق درکار' : 'To be confirmed');
+    const displayedFee = fee ? fee.currency + ' ' + fee.amount : (lang === 'ur' ? 'تصدیق درکار' : 'To be confirmed');
     let message;
     if(lang === 'ur'){
-      message = 'السلام علیکم، میں ترتیل القرآن کورس کے بارے میں معلومات چاہتی ہوں۔\nرہائش: ' + residence + '\nماہانہ فیس فی طالبہ: ' + displayedFee + '\nطالبہ: ' + (student === 'adult' ? 'اپنے لیے' : 'بچی کے لیے (والدین/سرپرست)') + '\nزبان تدریس: ' + (teaching === 'english' ? 'انگریزی' : 'اردو') + '\nدرخواست: ' + ({admission:'داخلہ اور کلاس کا وقت',trial:'مفت آزمائشی کلاس',assistance:'مالی معاونت'}[reason]) + '\nبراہ کرم دستیاب کلاس اور تفصیلات بتا دیں۔';
+      message = 'السلام علیکم، میں ترتیل القرآن کورس کے بارے میں معلومات چاہتی ہوں۔\nنیٹ ورک سے معلوم شدہ ملک: ' + residence + '\nماہانہ فیس فی طالبہ: ' + displayedFee + '\nطالبہ: ' + (student === 'adult' ? 'اپنے لیے' : 'بچی کے لیے (والدین/سرپرست)') + '\nزبان تدریس: ' + (teaching === 'english' ? 'انگریزی' : 'اردو') + '\nدرخواست: ' + ({admission:'داخلہ اور کلاس کا وقت',trial:'مفت آزمائشی کلاس',assistance:'مالی معاونت'}[reason]) + '\nبراہ کرم دستیاب کلاس اور تفصیلات بتا دیں۔';
     } else {
-      message = 'Assalamu Alaikum, I would like information about Tarteel-ul-Quran classes.\nLocation: ' + residence + '\nMonthly fee per student: ' + displayedFee + '\nStudent: ' + (student === 'adult' ? 'Adult woman' : 'Girl (parent/guardian enquiry)') + '\nPreferred teaching language: ' + (teaching === 'english' ? 'English' : 'Urdu') + '\nEnquiry: ' + ({admission:'Admission and timing',trial:'Free trial class',assistance:'Financial assistance'}[reason]) + '\nPlease share available classes and details.';
+      message = 'Assalamu Alaikum, I would like information about Tarteel-ul-Quran classes.\nDetected network country: ' + residence + '\nMonthly fee per student: ' + displayedFee + '\nStudent: ' + (student === 'adult' ? 'Adult woman' : 'Girl (parent/guardian enquiry)') + '\nPreferred teaching language: ' + (teaching === 'english' ? 'English' : 'Urdu') + '\nEnquiry: ' + ({admission:'Admission and timing',trial:'Free trial class',assistance:'Financial assistance'}[reason]) + '\nPlease share available classes and details.';
     }
     window.open(whats(message), '_blank', 'noopener,noreferrer');
   });
