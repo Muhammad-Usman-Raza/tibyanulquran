@@ -4,7 +4,7 @@
   const menu = document.querySelector('#menu'), nav = document.querySelector('#navigation');
   let lang = 'en';
   const country = document.querySelector('#country'), interest = document.querySelector('#interest');
-  let detected = null, fee = null, estimate = null, detectionFinished = false;
+  let detected = null, fee = null, estimate = null, detectionFinished = false, networkBlocked = false;
   const trial = interest?.querySelector('[value="trial"]');
   const params = new URLSearchParams(window.location.search);
   const pageLinks = [...document.querySelectorAll('a[href]')].filter(a => /^(?:index|course|about|fees|payments|admissions|faq|privacy)\.html(?:[?#]|$)/.test(a.getAttribute('href') || '')).map(a => ({a, href:a.getAttribute('href')}));
@@ -44,6 +44,9 @@
   const status = document.querySelector('#country-status');
   const feeCard = document.querySelector('#regional-price');
   const admissionFee = document.querySelector('#admission-fee');
+  const networkDialog = document.querySelector('#network-dialog');
+  document.querySelector('#network-retry')?.addEventListener('click', () => location.reload());
+  document.querySelector('#network-close')?.addEventListener('click', () => networkDialog?.close());
   const validCountry = value => typeof value === 'string' && /^[A-Z]{2}$/.test(value) && !['XX','T1','ZZ','EU','AP'].includes(value);
   const countryName = code => {
     try { return new Intl.DisplayNames([lang === 'ur' ? 'ur-PK' : 'en'], {type:'region'}).of(code); }
@@ -61,7 +64,7 @@
     const local = hasFee && fee.trial === true;
     const formatFee = hasFee ? fee.currency + ' ' + fee.amount : '';
     const name = document.querySelector('#country-name');
-    name.textContent = valid ? countryName(detected) : detectionFinished
+    name.textContent = networkBlocked ? (lang === 'ur' ? 'وی پی این یا پراکسی' : 'VPN or proxy') : valid ? countryName(detected) : detectionFinished
       ? (lang === 'ur' ? 'ملک معلوم نہیں ہو سکا' : 'Country unavailable')
       : (lang === 'ur' ? 'معلوم کیا جا رہا ہے…' : 'Detecting…');
     if (feeCard) {
@@ -92,9 +95,19 @@
   async function detectCountry() {
     try {
       if (location.protocol === 'file:') throw Error('Live hosting required');
-      const response = await fetch('/api/fee?estimate=' + (feeCard ? '1':'0'), {cache:'no-store',signal:AbortSignal.timeout(6500)});
+      const response = await fetch('/api/fee?estimate=' + (feeCard ? '1':'0'), {cache:'no-store',signal:AbortSignal.timeout(8500)});
       if (!response.ok) throw Error('Country lookup unavailable');
       const data = await response.json();
+      if (data.reason === 'vpn_or_proxy') {
+        networkBlocked = true;
+        setStatus('VPN or proxy detected. Disable it and reload to view fees, or contact us on WhatsApp.', 'وی پی این یا پراکسی معلوم ہوئی ہے۔ فیس دیکھنے کے لیے اسے بند کر کے صفحہ دوبارہ کھولیں، یا واٹس ایپ پر رابطہ کریں۔');
+        if (networkDialog && typeof networkDialog.showModal === 'function' && !networkDialog.open) networkDialog.showModal();
+        return;
+      }
+      if (data.reason === 'network_check_unavailable') {
+        setStatus('Network verification is currently unavailable. Please confirm your fee on WhatsApp.', 'نیٹ ورک کی تصدیق فی الحال ممکن نہیں۔ فیس کی تصدیق واٹس ایپ پر کریں۔');
+        return;
+      }
       if (!validCountry(data.country)) throw Error('Unknown country');
       detected = data.country;
       const result = data.fee;

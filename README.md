@@ -1,4 +1,4 @@
-# Tibyan-ul-Quran Academy — v1.5: server-side regional pricing
+# Tibyan-ul-Quran Academy — v1.6: optional VPN / proxy guard
 
 ## Open and test
 Extract the entire archive, then open index.html. All pages are independent HTML files: Home, Course, About, Fees, Payments, Admissions, FAQ and Privacy. The main menu and footer are shared visually; each page shows only the relevant section. No Odoo, Node build step or database is required. Opening index.html locally works; the country and fee display requires the deployed Cloudflare Pages Function. The English/Urdu interface choice is preserved in navigation URLs, including local file links. The three-slide home carousel rotates every two seconds, with pause/play and reduced-motion support.
@@ -36,6 +36,14 @@ Use the existing GitHub repository and Cloudflare Pages project. Copy the archiv
 
 PK receives its PKR fee; other detected countries receive the international USD fee, with an approximate local equivalent where supported. Only the relevant fee is returned. No payment or admission is automatically approved; the teacher must confirm the fee and student eligibility. Free trial applies only to eligible Pakistan-based students. UI preferences and WhatsApp drafts are not proof of residence.
 
-Cloudflare country metadata reflects network location, not actual residence. VPNs, proxies, old deployments and the existing public Git history can reveal other prices. Do not promise secrecy or rewrite history as part of this update. The fee endpoint uses private/no-store responses. No new database, account registration or paid campaign is necessary. Pages Functions free-plan limits still apply.
+Cloudflare country metadata reflects network location, not actual residence. VPNs, proxies, old deployments and the existing public Git history can reveal other prices. Do not promise secrecy or rewrite history as part of this update. The fee endpoint uses private/no-store responses. No new database or paid campaign is necessary. This optional guard requires a separate free ProxyCheck.io account and API key. Pages Functions free-plan limits still apply.
 
 The exchange-rate estimate uses ExchangeRate-API open access attribution; no private student information is sent. Keep the existing favicon and AdSense verification meta. No ad scripts, paid campaigns, student database or automated payment processing were added.
+
+## Optional VPN / proxy guard — activate only after reviewing the provider privacy policy
+This is an optional upgrade to v1.5. Register your own free account at https://proxycheck.io/ and review its terms and privacy policy. If you approve sending visitor public IP addresses to this provider, add a Production Secret named `ACADEMY_PROXYCHECK_KEY` to the existing Cloudflare Pages project. Paste your own API key there, never in GitHub, ChatGPT, HTML, JavaScript or README. Keep both existing fee variables unchanged. Deploy v1.6 only after setting the secret. The guard deliberately withholds fees if the key is missing, the service is unavailable, or quota is exhausted; WhatsApp enquiries remain available.
+- Positive VPN/proxy results (including Cloudflare Tor code) show an English/Urdu dialog and suppress the fee, FX and trial controls in both pages and the API itself.
+- Detection uses the Cloudflare-controlled connecting IP, not a user-supplied country or IP. The service v2 endpoint is queried over HTTPS with vpn=1 and tag=0. Normal responses may be cached in process for up to five minutes to reduce duplicate requests. No IP or API key is sent to the visitor.
+- The free registered plan currently allows 1,000 queries/day. Review provider limits and privacy terms periodically. This upgrade does not purchase anything.
+- This is imperfect network detection, not proof of residence. Legitimate VPN connections can be flagged, advanced proxies can be missed, and old public Git history or deployments are not retroactively protected. Test VPN on/off by reloading the deployed fee/admissions pages. Keep v1.5 as rollback if you do not want the external provider.
+- The policy page has been updated to disclose this third-party network check.

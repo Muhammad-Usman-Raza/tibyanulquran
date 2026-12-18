@@ -22,9 +22,47 @@ async function getRate(currency) {
   const rate=rateCache[currency];
   return typeof rate==='number' && Number.isFinite(rate) && rate>0 ? rate : null;
 }
+// A separate opt-in provider account is required for v1.6.
+// Cloudflare controls CF-Connecting-IP on incoming requests; never use X-Forwarded-For
+// or a country/IP from query parameters or browser storage.
+const networkCache = new Map();
+const responseHeaders = {'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff'};
+function unavailable(reason) {
+  return Response.json({country:null,fee:null,estimate:null,reason},{headers:responseHeaders});
+}
+async function checkNetwork(request, env) {
+  if (request.cf?.country === 'T1') return 'blocked';
+  const key = env?.ACADEMY_PROXYCHECK_KEY?.trim();
+  const ip = request.headers.get('CF-Connecting-IP')?.trim();
+  if (!key || !ip || !/^[0-9a-fA-F:.]+$/.test(ip) || ip.length > 45) return 'unavailable';
+  const now = Date.now();
+  for (const [address, entry] of networkCache) if (entry.expires <= now) networkCache.delete(address);
+  const cached = networkCache.get(ip);
+  if (cached && cached.expires > now) return cached.result;
+  try {
+    // v2 supports the documented vpn=1 flag and tag=0 (no positive-detection log).
+    const url = new URL('https://proxycheck.io/v2/' + encodeURIComponent(ip));
+    url.search = new URLSearchParams({key,vpn:'1',tag:'0'}).toString();
+    const response = await fetch(url, {cache:'no-store',signal:AbortSignal.timeout(3500)});
+    if (!response.ok) return 'unavailable';
+    const data = await response.json();
+    if (!['ok','warning'].includes(data.status)) return 'unavailable';
+    // IPv6 can be normalized by the provider. Only accept one address record.
+    const records = Object.entries(data).filter(([k,v]) => /^[0-9a-fA-F:.]+$/.test(k) && v && typeof v === 'object');
+    const record = data[ip] || (records.length === 1 ? records[0][1] : null);
+    if (!record || !['yes','no'].includes(record.proxy)) return 'unavailable';
+    const result = record.proxy === 'yes' ? 'blocked' : 'clear';
+    // A short, bounded in-memory cache reduces duplicate page lookups; never return the IP.
+    if (networkCache.size >= 1000) networkCache.delete(networkCache.keys().next().value);
+    networkCache.set(ip,{result,expires:now+300000});
+    return result;
+  } catch (_) { return 'unavailable'; }
+}
 // Fees are only read from private deployment variables. Never use URL parameters,
 // client-supplied headers, cookies or a browser-provided country to select a fee.
 export async function onRequestGet({request, env}) {
+  const network = await checkNetwork(request, env);
+  if (network !== 'clear') return unavailable(network === 'blocked' ? 'vpn_or_proxy' : 'network_check_unavailable');
   const candidate = String(request.cf?.country || '').toUpperCase();
   const country = /^[A-Z]{2}$/.test(candidate) && !['XX','T1','ZZ','EU','AP'].includes(candidate) ? candidate : null;
   const local = country === 'PK';
@@ -40,5 +78,5 @@ export async function onRequestGet({request, env}) {
       if (rate) estimate = {currency, amount:Math.round(fee.amount * rate * 100) / 100};
     } catch (_) { /* The base fee remains available. */ }
   }
-  return Response.json({country,fee,estimate},{headers:{'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff'}});
+  return Response.json({country,fee,estimate},{headers:responseHeaders});
 }
