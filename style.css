@@ -112,3 +112,15 @@ body{min-height:100vh;display:flex;flex-direction:column}
 @media(max-width:760px){.raast-guide{padding:13px}.payment-intro h1{font-size:34px!important}.payment-page{padding-top:32px}.raast-steps{padding-inline-start:20px}}
 .raast-qr-panel{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0}
 .raast-qr-panel img{width:min(240px,100%);height:auto;background:white;padding:7px;border:1px solid var(--line)}
+
+/* Regional fee selection and shared academy contact links. */
+.region-pricing{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.country-panel{background:var(--ivory);border:1px solid var(--line);padding:26px}
+.country-panel label{display:block;font-weight:700;margin-bottom:10px}
+.country-panel select{font:inherit;max-width:100%;width:100%;padding:12px;color:var(--green);background:white;border:1px solid #bda97c}
+.country-panel p{color:var(--muted);margin:12px 0 0;min-height:36px}
+.region-pricing .regional-price{min-height:310px}.regional-price .actions{margin-top:auto}.regional-price .amount{font-size:19px}.regional-price .amount strong{font-size:clamp(38px,5vw,57px)}
+.fx-estimate{background:#f1e7d1;padding:12px 15px;margin-top:14px;width:100%;border-inline-start:3px solid var(--gold)}.fx-estimate strong{font-size:18px}.fx-estimate a{font-size:11px;text-decoration:underline}.fx-estimate p{line-height:1.5}
+.admission-fee{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:#f1e7d1;padding:11px 12px;margin-bottom:6px;font-size:13px}
+.footer-grid{align-items:flex-start;flex-wrap:wrap}.footer-social{max-width:400px}.footer-social p{font-size:12px;color:#f4dba0;font-weight:700;margin:0 0 9px}.social-links{display:flex;flex-wrap:wrap;gap:7px 13px;max-width:340px}.social-links a{display:inline-flex;align-items:center;gap:7px;font-size:12px;min-height:35px}.social-links a:hover,.academy-email:hover{color:#f4dba0;text-decoration:underline}.social-icon{display:grid;place-items:center;border:1px solid #c7aa67;border-radius:50%;width:29px;height:29px;color:#f4dba0;flex-shrink:0;font-weight:bold;line-height:1}.facebook-icon{font-size:20px;font-family:Arial,sans-serif}.tiktok-icon{font-size:20px}.youtube-icon{font-size:13px}.instagram-icon{position:relative}.instagram-icon::before{content:"";width:13px;height:13px;border:1.5px solid currentColor;border-radius:4px}.instagram-icon::after{content:"";position:absolute;width:5px;height:5px;border:1.3px solid currentColor;border-radius:50%;box-shadow:5px -5px 0 -2px currentColor}.academy-email{overflow-wrap:anywhere;max-width:100%;font-size:12px}.footer-contact{max-width:100%}
+@media(max-width:760px){.region-pricing{grid-template-columns:1fr;gap:14px}.country-panel{padding:19px}.footer-grid{gap:20px}.regional-price{min-width:0}.footer-social{width:100%}}

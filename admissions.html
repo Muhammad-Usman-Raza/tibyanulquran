@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#073e3b">
     <link rel="stylesheet" href="style.css">
     <script src="config.js" defer></script>
+    <script src="country-codes.js" defer></script>
     <script src="script.js" defer></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
@@ -56,12 +57,9 @@
             <form id="enquiry" class="enquiry">
                 <h3 data-en="WhatsApp admission enquiry" data-ur="واٹس ایپ پر داخلے کی معلومات">WhatsApp admission
                     enquiry</h3>
-                <label for="region" data-en="Where do you live?" data-ur="آپ کہاں رہتی ہیں؟">Where do you
-                    live?</label><select id="region">
-                <option value="pakistan" data-en="Pakistan" data-ur="پاکستان">Pakistan</option>
-                <option value="international" data-en="Outside Pakistan" data-ur="پاکستان سے باہر">Outside Pakistan
-                </option>
-            </select>
+                <label for="country" data-en="Country of residence" data-ur="ملکِ رہائش">Country of residence</label><select id="country" required aria-describedby="country-status"><option value="" data-en="Select your country" data-ur="اپنا ملک منتخب کریں">Select your country</option></select>
+                <p id="country-status" class="small-note" role="status" data-en="Detecting your country…" data-ur="آپ کے ملک کا تعین ہو رہا ہے…">Detecting your country…</p>
+                <div id="admission-fee" class="admission-fee" hidden><span data-en="Monthly fee per student" data-ur="ماہانہ فیس فی طالبہ">Monthly fee per student</span><strong id="admission-fee-value" dir="ltr"></strong></div>
                 <label for="student" data-en="Who is the class for?" data-ur="کلاس کس کے لیے ہے؟">Who is the class
                     for?</label><select id="student">
                 <option value="adult" data-en="Myself (woman)" data-ur="میرے لیے (خاتون)">Myself (woman)</option>
@@ -79,8 +77,8 @@
                 <option value="admission" data-en="Admission & class timing" data-ur="داخلہ اور کلاس کا وقت">Admission
                     &amp; class timing
                 </option>
-                <option value="trial" data-en="Free trial class (Pakistan only)"
-                        data-ur="مفت آزمائشی کلاس (صرف پاکستان)">Free trial class (Pakistan only)
+                <option value="trial" data-en="Free trial class"
+                        data-ur="مفت آزمائشی کلاس">Free trial class
                 </option>
                 <option value="assistance" data-en="Financial assistance" data-ur="مالی معاونت">Financial assistance
                 </option>
@@ -104,8 +102,14 @@
             <p data-en="Online Quran education for women and girls."
                data-ur="خواتین اور بچیوں کے لیے آن لائن قرآن کی تعلیم۔">Online Quran education for women and girls.</p>
         </div>
+        <div class="footer-social"><p data-en="Follow the academy" data-ur="اکیڈمی کو فالو کریں">Follow the academy</p><div class="social-links">
+                <a href="https://www.facebook.com/profile.php?id=61597417364484" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span class="social-icon facebook-icon" aria-hidden="true">f</span><span>Facebook</span></a>
+                <a href="https://www.instagram.com/tibyanulquran.academy/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span class="social-icon instagram-icon" aria-hidden="true"></span><span>Instagram</span></a>
+                <a href="https://www.youtube.com/@tibyanulquranacademy" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="social-icon youtube-icon" aria-hidden="true">▶</span><span>YouTube</span></a>
+                <a href="https://www.tiktok.com/@tibyanulquranacademy" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span class="social-icon tiktok-icon" aria-hidden="true">♪</span><span>TikTok</span></a>
+            </div></div>
         <div class="footer-contact"><a class="whatsapp" href="https://wa.me/923077132506" target="_blank"
-                                       rel="noopener noreferrer">WhatsApp <span dir="ltr">+92 307 7132506</span> ↗</a><a
+                                       rel="noopener noreferrer">WhatsApp <span dir="ltr">+92 307 7132506</span> ↗</a><a class="academy-email" href="mailto:tibyanulquranacademy2027@gmail.com" dir="ltr">tibyanulquranacademy2027@gmail.com</a><a
                 href="privacy.html" data-en="Privacy &amp; child safety" data-ur="رازداری اور بچیوں کی حفاظت">Privacy
             &amp; child safety</a><a href="index.html" data-en="Home" data-ur="سرورق">Home</a></div>
     </div>

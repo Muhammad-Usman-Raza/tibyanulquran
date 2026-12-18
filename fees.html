@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#073e3b">
     <link rel="stylesheet" href="style.css">
     <script src="config.js" defer></script>
+    <script src="country-codes.js" defer></script>
     <script src="script.js" defer></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
@@ -46,44 +47,30 @@
             <p data-en="Affordable group classes. Fees are per student, per month."
                data-ur="مناسب فیس کے ساتھ گروپ کلاسیں۔ فیس فی طالبہ ماہانہ ہے۔">Affordable group classes. Fees are per
                 student, per month.</p></div>
-        <div class="pricing">
-            <article class="price-card"><h3 data-en="Pakistan" data-ur="پاکستان">Pakistan</h3>
-                <div class="amount" dir="ltr">PKR <strong data-fee="pakistan">500</strong></div>
+        <div class="region-pricing">
+            <div class="country-panel">
+                <label for="country" data-en="Country of residence" data-ur="ملکِ رہائش">Country of residence</label>
+                <select id="country" aria-describedby="country-status" required><option value="" data-en="Select your country" data-ur="اپنا ملک منتخب کریں">Select your country</option></select>
+                <p id="country-status" role="status" class="small-note" data-en="Detecting your country…" data-ur="آپ کے ملک کا تعین ہو رہا ہے…">Detecting your country…</p>
+                <noscript><p>Contact the academy on WhatsApp to confirm the fee for your country.</p></noscript>
+            </div>
+            <article class="price-card regional-price" id="regional-price" hidden aria-live="polite">
+                <h3 id="fee-country"></h3>
+                <div class="amount" dir="ltr"><span id="fee-currency"></span> <strong id="fee-value"></strong></div>
                 <p data-en="Per student / month" data-ur="فی طالبہ / ماہانہ">Per student / month</p>
+                <div id="fx-estimate" class="fx-estimate" hidden>
+                    <strong id="fx-value" dir="ltr"></strong>
+                    <p data-en="Approximate local currency equivalent. The fee is set in USD; exchange rates and transfer charges may vary." data-ur="مقامی کرنسی میں تخمینی رقم۔ اصل فیس امریکی ڈالر میں ہے؛ شرح تبادلہ اور منتقلی کے اخراجات بدل سکتے ہیں۔">Approximate local currency equivalent. The fee is set in USD; exchange rates and transfer charges may vary.</p>
+                    <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
+                </div>
                 <ul>
-                    <li data-en="Five days a week · Urdu &amp; English WhatsApp classes"
-                        data-ur="ہفتے میں پانچ دن · اردو اور انگریزی واٹس ایپ کلاسیں">Five days a week · Urdu &amp;
-                        English WhatsApp classes
-                    </li>
-                    <li data-en="Individual lesson recitation" data-ur="انفرادی سبق سنانا">Individual lesson
-                        recitation
-                    </li>
-                    <li data-en="Free trial class available" data-ur="مفت آزمائشی کلاس دستیاب ہے">Free trial class
-                        available
-                    </li>
+                    <li data-en="Five days a week · Urdu &amp; English WhatsApp classes" data-ur="ہفتے میں پانچ دن · اردو اور انگریزی واٹس ایپ کلاسیں">Five days a week · Urdu &amp; English WhatsApp classes</li>
+                    <li data-en="Individual lesson recitation" data-ur="انفرادی سبق سنانا">Individual lesson recitation</li>
+                    <li data-en="Class timing confirmed before admission" data-ur="داخلے سے پہلے کلاس کا وقت طے کیا جائے گا">Class timing confirmed before admission</li>
+                    <li id="trial-note" data-en="Free trial class available" data-ur="مفت آزمائشی کلاس دستیاب ہے" hidden>Free trial class available</li>
                 </ul>
-                <a href="admissions.html?region=pakistan&interest=trial" class="button outline"
-                   data-en="Ask for a free trial" data-ur="مفت آزمائشی کلاس کے لیے رابطہ کریں">Ask for a free trial</a>
+                <div class="actions"><a id="fee-admission" href="admissions.html" class="button" data-en="Ask about enrollment" data-ur="داخلے کے لیے رابطہ کریں">Ask about enrollment</a><a id="fee-trial" href="admissions.html" class="button outline" data-en="Ask for a free trial" data-ur="مفت آزمائشی کلاس کے لیے رابطہ کریں" hidden>Ask for a free trial</a></div>
             </article>
-            <article class="price-card featured"><h3 data-en="International" data-ur="بیرون ملک">International</h3>
-                <div class="amount" dir="ltr"><strong>$<span data-fee="international">50</span></strong> USD</div>
-                <p data-en="Per student / month" data-ur="فی طالبہ / ماہانہ">Per student / month</p>
-                <ul>
-                    <li data-en="Five days a week · Urdu &amp; English WhatsApp classes"
-                        data-ur="ہفتے میں پانچ دن · اردو اور انگریزی واٹس ایپ کلاسیں">Five days a week · Urdu &amp;
-                        English WhatsApp classes
-                    </li>
-                    <li data-en="Individual lesson recitation" data-ur="انفرادی سبق سنانا">Individual lesson
-                        recitation
-                    </li>
-                    <li data-en="Class timing confirmed before admission"
-                        data-ur="داخلے سے پہلے کلاس کا وقت طے کیا جائے گا">Class timing confirmed before admission
-                    </li>
-                    <li data-en="Free trial not included" data-ur="مفت آزمائشی کلاس شامل نہیں">Free trial not included
-                    </li>
-                </ul>
-                <a href="admissions.html?region=international&interest=admission" class="button pale"
-                   data-en="Ask about enrollment" data-ur="داخلے کے لیے رابطہ کریں">Ask about enrollment</a></article>
         </div>
         <div class="assistance">
             <div class="symbol" aria-hidden="true">♡</div>
@@ -104,8 +91,14 @@
             <p data-en="Online Quran education for women and girls."
                data-ur="خواتین اور بچیوں کے لیے آن لائن قرآن کی تعلیم۔">Online Quran education for women and girls.</p>
         </div>
+        <div class="footer-social"><p data-en="Follow the academy" data-ur="اکیڈمی کو فالو کریں">Follow the academy</p><div class="social-links">
+                <a href="https://www.facebook.com/profile.php?id=61597417364484" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><span class="social-icon facebook-icon" aria-hidden="true">f</span><span>Facebook</span></a>
+                <a href="https://www.instagram.com/tibyanulquran.academy/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><span class="social-icon instagram-icon" aria-hidden="true"></span><span>Instagram</span></a>
+                <a href="https://www.youtube.com/@tibyanulquranacademy" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="social-icon youtube-icon" aria-hidden="true">▶</span><span>YouTube</span></a>
+                <a href="https://www.tiktok.com/@tibyanulquranacademy" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><span class="social-icon tiktok-icon" aria-hidden="true">♪</span><span>TikTok</span></a>
+            </div></div>
         <div class="footer-contact"><a class="whatsapp" href="https://wa.me/923077132506" target="_blank"
-                                       rel="noopener noreferrer">WhatsApp <span dir="ltr">+92 307 7132506</span> ↗</a><a
+                                       rel="noopener noreferrer">WhatsApp <span dir="ltr">+92 307 7132506</span> ↗</a><a class="academy-email" href="mailto:tibyanulquranacademy2027@gmail.com" dir="ltr">tibyanulquranacademy2027@gmail.com</a><a
                 href="privacy.html" data-en="Privacy &amp; child safety" data-ur="رازداری اور بچیوں کی حفاظت">Privacy
             &amp; child safety</a><a href="index.html" data-en="Home" data-ur="سرورق">Home</a></div>
     </div>
