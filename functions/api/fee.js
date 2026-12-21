@@ -28,7 +28,7 @@ async function getRate(currency) {
 const networkCache = new Map();
 const responseHeaders = {'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff'};
 function unavailable(reason) {
-  return Response.json({country:null,fee:null,estimate:null,reason},{headers:responseHeaders});
+  return Response.json({country:null,fee:null,estimate:null,hifzFee:null,hifzEstimate:null,reason},{headers:responseHeaders});
 }
 async function checkNetwork(request, env) {
   if (request.cf?.country === 'T1') return 'blocked';
@@ -66,17 +66,24 @@ export async function onRequestGet({request, env}) {
   const candidate = String(request.cf?.country || '').toUpperCase();
   const country = /^[A-Z]{2}$/.test(candidate) && !['XX','T1','ZZ','EU','AP'].includes(candidate) ? candidate : null;
   const local = country === 'PK';
-  const value = local ? env?.ACADEMY_PAKISTAN_FEE : env?.ACADEMY_INTERNATIONAL_FEE;
-  const amount = typeof value === 'string' && value.trim() ? Number(value) : NaN;
-  const fee = country && Number.isFinite(amount) && amount > 0
-    ? {amount, currency:local ? 'PKR' : 'USD', trial:local} : null;
-  let estimate = null;
+  const readFee = (value, trial) => {
+    const amount = typeof value === 'string' && value.trim() ? Number(value) : NaN;
+    return country && Number.isFinite(amount) && amount > 0
+      ? {amount, currency:local ? 'PKR' : 'USD', trial} : null;
+  };
+  const fee = readFee(local ? env?.ACADEMY_PAKISTAN_FEE : env?.ACADEMY_INTERNATIONAL_FEE, local);
+  // Hifz has its own private deployment variables. It does not inherit the regular fee or trial policy.
+  const hifzFee = readFee(local ? env?.ACADEMY_HIFZ_PAKISTAN_FEE : env?.ACADEMY_HIFZ_INTERNATIONAL_FEE, false);
+  let estimate = null, hifzEstimate = null;
   const currency = currencies[country];
-  if (fee && !local && currency && currency !== 'USD' && new URL(request.url).searchParams.get('estimate') === '1') {
+  if ((fee || hifzFee) && !local && currency && currency !== 'USD' && new URL(request.url).searchParams.get('estimate') === '1') {
     try {
       const rate = await getRate(currency);
-      if (rate) estimate = {currency, amount:Math.round(fee.amount * rate * 100) / 100};
-    } catch (_) { /* The base fee remains available. */ }
+      if (rate) {
+        if (fee) estimate = {currency, amount:Math.round(fee.amount * rate * 100) / 100};
+        if (hifzFee) hifzEstimate = {currency, amount:Math.round(hifzFee.amount * rate * 100) / 100};
+      }
+    } catch (_) { /* The base fees remain available. */ }
   }
-  return Response.json({country,fee,estimate},{headers:responseHeaders});
+  return Response.json({country,fee,estimate,hifzFee,hifzEstimate},{headers:responseHeaders});
 }

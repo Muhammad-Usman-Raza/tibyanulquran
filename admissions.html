@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#073e3b">
     <link rel="stylesheet" href="style.css?v=1.6">
     <script src="config.js?v=1.5" defer></script>
-    <script src="script.js?v=1.6" defer></script>
+    <script src="script.js?v=1.7" defer></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
@@ -58,6 +58,11 @@
                     enquiry</h3>
                 <label for="country" data-en="Detected country" data-ur="معلوم شدہ ملک">Detected country</label><output id="country" class="country-locked" aria-describedby="country-status"><span id="country-name" data-en="Detecting…" data-ur="معلوم کیا جا رہا ہے…">Detecting…</span><span class="country-lock" aria-hidden="true">🔒</span></output>
                 <p id="country-status" class="small-note" role="status" data-en="Detecting your country…" data-ur="آپ کے ملک کا تعین ہو رہا ہے…">Detecting your country…</p>
+                <label for="course-choice" data-en="Choose your course" data-ur="کورس منتخب کریں">Choose your course</label>
+                <select id="course-choice">
+                    <option value="regular" data-en="Regular Quran courses" data-ur="عام قرآنی کورسز">Regular Quran courses</option>
+                    <option value="hifz" data-en="Hifz-ul-Quran (Complete Memorization)" data-ur="حفظ القرآن (مکمل قرآن مجید)">Hifz-ul-Quran (Complete Memorization)</option>
+                </select>
                 <div id="admission-fee" class="admission-fee" hidden><span data-en="Monthly fee per student" data-ur="ماہانہ فیس فی طالبہ">Monthly fee per student</span><strong id="admission-fee-value" dir="ltr"></strong></div>
                 <label for="student" data-en="Who is the class for?" data-ur="کلاس کس کے لیے ہے؟">Who is the class
                     for?</label><select id="student">

@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fees | Tibyan-ul-Quran Academy</title>
     <meta name="description"
-          content="Learn Noorani Qaida, Makharij, Tajweed and Tarteel through the complete Holy Quran with an experienced female Hafiza. Urdu and English online group Quran classes for women and girls in Pakistan and overseas.">
+          content="Learn Noorani Qaida, Makharij, Tajweed, Tarteel and Hifz-ul-Quran with an experienced female Hafiza. Urdu and English online group Quran classes for women and girls in Pakistan and overseas.">
     <meta name="theme-color" content="#073e3b">
     <link rel="stylesheet" href="style.css?v=1.6">
     <script src="config.js?v=1.5" defer></script>
-    <script src="script.js?v=1.6" defer></script>
+    <script src="script.js?v=1.7" defer></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
@@ -43,9 +43,8 @@
             <div><p class="eyebrow" data-en="Monthly fees" data-ur="ماہانہ فیس">Monthly fees</p>
                 <h1 data-en="Accessible Quran education." data-ur="قرآن کی تعلیم سب کی پہنچ میں۔">Accessible Quran
                     education.</h1></div>
-            <p data-en="Affordable group classes. Fees are per student, per month."
-               data-ur="مناسب فیس کے ساتھ گروپ کلاسیں۔ فیس فی طالبہ ماہانہ ہے۔">Affordable group classes. Fees are per
-                student, per month.</p></div>
+            <p data-en="Regular Quran courses and Hifz have separate monthly fees per student."
+               data-ur="عام قرآنی کورسز اور حفظ کی ماہانہ فیس فی طالبہ الگ ہے۔">Regular Quran courses and Hifz have separate monthly fees per student.</p></div>
         <div class="region-pricing">
             <div class="country-panel">
                 <label for="country" data-en="Detected country" data-ur="معلوم شدہ ملک">Detected country</label>
@@ -53,8 +52,11 @@
                 <p id="country-status" role="status" class="small-note" data-en="Detecting your country…" data-ur="آپ کے ملک کا تعین ہو رہا ہے…">Detecting your country…</p>
                 <a id="fee-contact" class="text-link whatsapp" data-purpose="payment" href="https://wa.me/923077132506" target="_blank" rel="noopener noreferrer" data-en="Confirm your fee on WhatsApp" data-ur="واٹس ایپ پر اپنی فیس کی تصدیق کریں">Confirm your fee on WhatsApp</a>
             </div>
+            <div style="display:grid;gap:22px;min-width:0">
             <article class="price-card regional-price" id="regional-price" hidden aria-live="polite">
-                <h3 id="fee-country"></h3>
+                <h3 data-en="Regular Quran courses" data-ur="عام قرآنی کورسز">Regular Quran courses</h3>
+                <p id="fee-country"></p>
+                <p data-en="Noorani Qaida, Makharij, Tajweed &amp; Tarteel" data-ur="نورانی قاعدہ، مخارج، تجوید اور ترتیل">Noorani Qaida, Makharij, Tajweed &amp; Tarteel</p>
                 <div class="amount" dir="ltr"><span id="fee-currency"></span> <strong id="fee-value"></strong></div>
                 <p data-en="Per student / month" data-ur="فی طالبہ / ماہانہ">Per student / month</p>
                 <div id="fx-estimate" class="fx-estimate" hidden>
@@ -70,6 +72,24 @@
                 </ul>
                 <div class="actions"><a id="fee-admission" href="admissions.html" class="button" data-en="Ask about enrollment" data-ur="داخلے کے لیے رابطہ کریں">Ask about enrollment</a><a id="fee-trial" href="admissions.html" class="button outline" data-en="Ask for a free trial" data-ur="مفت آزمائشی کلاس کے لیے رابطہ کریں" hidden>Ask for a free trial</a></div>
             </article>
+            <article class="price-card regional-price" id="hifz-fee" hidden aria-live="polite">
+                <h3 data-en="Hifz-ul-Quran — Complete Quran Memorization" data-ur="حفظ القرآن — مکمل قرآن مجید حفظ کرنا">Hifz-ul-Quran — Complete Quran Memorization</h3>
+                <p id="hifz-country"></p>
+                <div class="amount" dir="ltr"><span id="hifz-currency"></span> <strong id="hifz-value"></strong></div>
+                <p data-en="Per student / month" data-ur="فی طالبہ / ماہانہ">Per student / month</p>
+                <div id="hifz-fx-estimate" class="fx-estimate" hidden>
+                    <strong id="hifz-fx-value" dir="ltr"></strong>
+                    <p data-en="Approximate local currency equivalent. The fee is set in USD; exchange rates and transfer charges may vary." data-ur="مقامی کرنسی میں تخمینی رقم۔ اصل فیس امریکی ڈالر میں ہے؛ شرح تبادلہ اور منتقلی کے اخراجات بدل سکتے ہیں۔">Approximate local currency equivalent. The fee is set in USD; exchange rates and transfer charges may vary.</p>
+                    <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
+                </div>
+                <ul>
+                    <li data-en="Step-by-step memorization with a female Hafiza" data-ur="حافظہ معلمہ کی رہنمائی میں مرحلہ وار حفظ">Step-by-step memorization with a female Hafiza</li>
+                    <li data-en="Regular recitation, revision and correction" data-ur="باقاعدہ سبق سنانا، دہرائی اور اصلاح">Regular recitation, revision and correction</li>
+                    <li data-en="Class availability and timing confirmed with the teacher before admission" data-ur="داخلے سے پہلے کلاس کی دستیابی اور وقت معلمہ سے طے کیا جائے گا">Class availability and timing confirmed with the teacher before admission</li>
+                </ul>
+                <div class="actions"><a href="admissions.html?course=hifz&amp;interest=admission" class="button" data-en="Ask about Hifz admission" data-ur="حفظ میں داخلے کے لیے رابطہ کریں">Ask about Hifz admission</a></div>
+            </article>
+            </div>
         </div>
         <div class="assistance">
             <div class="symbol" aria-hidden="true">♡</div>
