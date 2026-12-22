@@ -3,3 +3,4 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://tibyanulquran.pages.dev/sitemap.xml
+

@@ -131,3 +131,31 @@ body{min-height:100vh;display:flex;flex-direction:column}
 .network-dialog h2{font-size:clamp(24px,4vw,32px);margin:10px 0}.network-dialog p{line-height:1.7;margin:12px 0 24px}
 .network-dialog .actions{justify-content:center;flex-wrap:wrap;gap:10px}.network-dialog .network-contact{display:inline-block;margin-top:18px}
 .network-alert-icon{display:grid;place-items:center;border:1px solid #d1b471;border-radius:50%;width:54px;height:54px;background:#f4e8cc;color:#9a701f;font-size:30px;font-weight:700;margin:auto}
+
+
+/* v1.8: additions use the established green, cream, gold palette and typography. */
+.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.detail-grid .card{min-height:0}
+.syllabus-list{padding-inline-start:22px;margin:14px 0 18px;color:var(--muted)}
+.syllabus-list li{margin-bottom:6px}
+.section-heading{margin:0 0 26px;max-width:780px}
+.section-heading p{margin:12px 0 0;color:var(--muted)}
+.supplemental{border-top:1px solid var(--line);padding-top:49px;padding-bottom:49px}
+.method-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;list-style-position:inside;padding:0;margin:0}
+.method-steps li{padding:17px 20px;border:1px solid var(--line);background:var(--ivory);font-weight:700}
+.method-steps li::marker{color:var(--gold)}
+.notice{margin-top:22px;padding:18px 22px;background:#f0e7d0;border:1px solid var(--line);color:var(--muted)}
+.universal-pricing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
+.universal-pricing .price-card{min-width:0;display:flex;flex-direction:column}
+.universal-pricing .price-card .actions{margin-top:auto}
+.admission-steps{padding-inline-start:22px;margin:20px 0}
+.admission-steps li{margin:10px 0}
+.enquiry input[type="text"]{font:inherit;width:100%;border:1px solid var(--line);background:var(--cream);color:var(--green);padding:12px;min-width:0;margin-bottom:11px}
+.residence-check{display:flex;align-items:flex-start;gap:10px;margin:13px 0}
+.residence-check input{width:18px;height:18px;accent-color:var(--green);flex-shrink:0;margin-top:4px}
+.residence-check .check-label{margin:0;font-weight:400;font-size:13px}
+.footer-links{display:grid;gap:8px;align-content:start}
+.footer-links a{color:#fff;text-decoration:underline;font-size:13px}
+.footer-links a:hover{color:#f4dba0}
+.privacy-page h2{font-family:inherit;font-size:24px;letter-spacing:normal;margin:24px 0 5px}
+@media(max-width:760px){.detail-grid,.universal-pricing,.method-steps{grid-template-columns:1fr}.supplemental{padding-top:35px;padding-bottom:35px}.footer-links{gap:5px}.enquiry input[type="text"]{font-size:16px}}

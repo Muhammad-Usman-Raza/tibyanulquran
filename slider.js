@@ -54,3 +54,4 @@
   render(0);
   localize();
 })();
+
