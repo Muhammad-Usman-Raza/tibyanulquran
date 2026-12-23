@@ -1,0 +1,28 @@
+/* Optional visual enhancements only; base style.css stays unchanged. */
+.academy-photo{margin:0;min-width:0}
+.academy-photo img{display:block;width:100%;height:auto;aspect-ratio:4 / 3;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.academy-photo figcaption{margin-top:7px;font-size:11px;line-height:1.5;color:var(--muted)}
+/* Home: photo overlay on the third existing slider panel. */
+.promo-panel.academy-photo-promo{background:linear-gradient(180deg,rgba(4,46,43,.22) 0%,rgba(4,46,43,.82) 33%,rgba(4,46,43,.95) 100%),url("assets/visuals/learning-family.webp") center 28%/cover no-repeat;color:var(--ivory)}
+.academy-photo-promo .promo-ornament,.academy-photo-promo .promo-kicker{color:#f3d995}
+.academy-photo-promo .promo-rule{background:#e6cd8e}
+.academy-photo-promo .button{background:#f5dda1;color:var(--green);border-color:#f5dda1}
+.academy-photo-promo .button:hover{background:#f2ca71}
+/* About: illustrative teaching image replaces the ornamental dial. */
+.academy-teaching-photo{max-width:450px;margin-inline:auto;width:100%;padding:7px;background:var(--ivory);border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 35px -26px #654715}
+.academy-teaching-photo figcaption{padding:0 5px 2px;text-align:center}
+/* Admission: photograph beneath the existing guidance, not over the form. */
+.academy-admission-photo{margin-top:23px;max-width:520px}
+.academy-admission-photo img{aspect-ratio:2 / 1;object-position:center 45%;border-color:#c9a75e}
+.admissions-section .academy-admission-photo figcaption{color:#cee0d5}
+/* Course: a single contextual photo next to the progress-system heading. */
+.academy-progress-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);align-items:center;gap:30px;margin-bottom:24px}
+.academy-progress-intro .section-heading{margin:0}
+.academy-progress-photo img{aspect-ratio:16 / 10;object-position:center 58%}
+@media(max-width:760px){
+  .academy-teaching-photo{max-width:430px}
+  .academy-progress-intro{grid-template-columns:1fr;gap:16px}
+  .academy-progress-photo{max-width:400px}
+  .academy-admission-photo{margin-top:16px;margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){.academy-photo{animation:none}}
